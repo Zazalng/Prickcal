@@ -91,7 +91,7 @@ public class PrickcalSelectMenuHandler {
         if (value.startsWith("pagination:")) {
             int direction = Integer.parseInt(value.substring("pagination:".length()));
 
-            ApostleSearch search = sessionManager.getApostleSearch(account.getId());
+            ApostleSearch search = sessionManager.getApostleSearch(account);
 
             if (direction < 0) {
                 search.previousPage();
@@ -99,7 +99,7 @@ public class PrickcalSelectMenuHandler {
                 search.nextPage();
             }
 
-            sessionManager.setApostleSearch(account.getId(), search);
+            sessionManager.setApostleSearch(account, search);
 
             event.deferEdit().queue(hook ->
                     hook.editOriginalComponents(
@@ -114,8 +114,8 @@ public class PrickcalSelectMenuHandler {
 
         if (apostle == null) return;
 
-        sessionManager.setCurrentApostle(account.getId(), apostle);
-        sessionManager.removeApostleTrackState(account.getId());
+        sessionManager.setCurrentApostle(account, apostle);
+        sessionManager.removeApostleTrackState(account);
 
         event.deferEdit().queue(hook ->
                 hook.editOriginalComponents(
@@ -123,12 +123,12 @@ public class PrickcalSelectMenuHandler {
                 ).useComponentsV2(true).queue()
         );
 
-        if (sessionManager.getControlMessages(account.getId()) != null) {
+        if (sessionManager.getControlMessages(account) != null) {
             event.getHook().editMessageEmbedsById(
-                    sessionManager.getControlMessages(account.getId()).getId(),
+                    sessionManager.getControlMessages(account).getId(),
                     panelBuilder.buildTrackEmbed(account, apostle)
             ).queue(message ->
-                    sessionManager.setControlMessages(account.getId(), message)
+                    sessionManager.setControlMessages(account, message)
             );
         }
     }

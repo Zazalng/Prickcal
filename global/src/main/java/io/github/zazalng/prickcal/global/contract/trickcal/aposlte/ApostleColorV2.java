@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * The second-generation personality color of an apostle, keyed by a bitmask number rather than
- * a single index, so two personalities can be combined in one value.
+ * a single index, so two or more personalities can be combined in one value.
  */
 public enum ApostleColorV2 implements DiscordEnumLabelInterface {
     /**

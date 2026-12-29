@@ -177,7 +177,7 @@ public class PrickcalButtonHandler {
 
                 event.getInteraction().getHook().sendMessageEmbeds(
                         panelBuilder.buildMainMenuEmbed(event.getUser(), account)
-                ).setEphemeral(true).queue(m -> sessionManager.setControlMessages(account.getId(), m));
+                ).setEphemeral(true).queue(m -> sessionManager.setControlMessages(account, m));
 
                 event.deferReply(true).queue(i ->
                         i.sendMessageComponents(panelBuilder.buildMainMenuComponent(account))
@@ -216,7 +216,7 @@ public class PrickcalButtonHandler {
         }
 
         Apostle apostle = all.get(new Random().nextInt(all.size()));
-        sessionManager.setCurrentApostle(account.getId(), apostle);
+        sessionManager.setCurrentApostle(account, apostle);
         showApostlePanel(event, account, apostle);
     }
 
@@ -237,10 +237,10 @@ public class PrickcalButtonHandler {
                         .queue()
         );
 
-        event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account.getId()).getId(),
+        event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account).getId(),
                 panelBuilder.buildTrackEmbed(account, apostle)
         ).queue(
-                m -> sessionManager.setControlMessages(account.getId(), m)
+                m -> sessionManager.setControlMessages(account, m)
         );
     }
 
@@ -263,10 +263,10 @@ public class PrickcalButtonHandler {
                         .queue()
         );
 
-        if (sessionManager.getControlMessages(account.getId()) != null) {
-            event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account.getId()).getId(),
-                    panelBuilder.buildTrackEmbed(account, sessionManager.getCurrentApostle(account.getId()))
-            ).queue(m -> sessionManager.setControlMessages(account.getId(), m));
+        if (sessionManager.getControlMessages(account) != null) {
+            event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account).getId(),
+                    panelBuilder.buildTrackEmbed(account, sessionManager.getCurrentApostle(account))
+            ).queue(m -> sessionManager.setControlMessages(account, m));
         }
     }
 
@@ -284,8 +284,8 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        ApostleTrack track = sessionManager.getApostleTrackState(account.getId());
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        ApostleTrack track = sessionManager.getApostleTrackState(account);
+        Apostle apostle = sessionManager.getCurrentApostle(account);
         track.updateCurrentStar(apostle, b);
         showApostlePanel(event, account, apostle);
     }
@@ -306,18 +306,18 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        Apostle apostle = sessionManager.getCurrentApostle(account);
         if (apostle == null) return;
 
         int index = Integer.parseInt(buttonId.substring("crayon_toggle_".length()));
-        ApostleTrack track = sessionManager.getApostleTrackState(account.getId());
+        ApostleTrack track = sessionManager.getApostleTrackState(account);
         List<Boolean> state = track.getCrayons();
         if (state == null) return;
 
         state.set(index, !state.get(index));
         if (state.contains(true) && track.getCurrentStar() < apostle.getInit()) track.setCurrentStar(apostle.getInit());
 
-        sessionManager.setApostleTrackState(account.getId(), track.updateCrayon(state));
+        sessionManager.setApostleTrackState(account, track.updateCrayon(state));
 
         showApostlePanel(event, account, apostle);
     }
@@ -334,10 +334,10 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        Apostle apostle = sessionManager.getCurrentApostle(account);
         if (apostle == null) return;
 
-        apostleManager.confirmTrackUpdate(sessionManager.removeApostleTrackState(account.getId()));
+        apostleManager.confirmTrackUpdate(sessionManager.removeApostleTrackState(account));
 
         showApostlePanel(event, account, apostle);
     }
@@ -354,11 +354,11 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        Apostle apostle = sessionManager.getCurrentApostle(account);
         if (apostle == null) return;
 
         ApostleTrack track = apostleManager.findTrack(account, apostle);
-        sessionManager.setApostleTrackState(account.getId(), track);
+        sessionManager.setApostleTrackState(account, track);
 
         showApostlePanel(event, account, apostle);
     }
@@ -382,11 +382,11 @@ public class PrickcalButtonHandler {
                 ).useComponentsV2(true).queue()
         );
 
-        if(sessionManager.getControlMessages(account.getId()) != null) {
+        if (sessionManager.getControlMessages(account) != null) {
             event.getHook().editMessageEmbedsById(
-                    sessionManager.getControlMessages(account.getId()).getId(),
+                    sessionManager.getControlMessages(account).getId(),
                     panelBuilder.buildMainMenuEmbed(event.getUser(), account)
-            ).queue(m -> sessionManager.setControlMessages(account.getId(), m));
+            ).queue(m -> sessionManager.setControlMessages(account, m));
         }
     }
 
@@ -596,7 +596,7 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        Apostle apostle = sessionManager.getCurrentApostle(account);
 
         event.getInteraction().getChannel().sendMessageEmbeds(
                 panelBuilder.buildApostleEmbed(
@@ -604,7 +604,7 @@ public class PrickcalButtonHandler {
                 )
         ).queue();
 
-        showApostlePanel(event, account, sessionManager.getCurrentApostle(account.getId()));
+        showApostlePanel(event, account, sessionManager.getCurrentApostle(account));
     }
 
     /**
@@ -618,7 +618,7 @@ public class PrickcalButtonHandler {
         Account account = sessionManager.getAccountCache(event.getUser().getId());
         if (account == null) return;
 
-        Apostle apostle = sessionManager.getCurrentApostle(account.getId());
+        Apostle apostle = sessionManager.getCurrentApostle(account);
 
         event.getInteraction().getChannel().sendMessageEmbeds(
                 panelBuilder.buildTrackEmbed(
@@ -719,12 +719,12 @@ public class PrickcalButtonHandler {
         );
 
 
-        if (sessionManager.getControlMessages(account.getId()) != null) {
-            event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account.getId()).getId(),
+        if (sessionManager.getControlMessages(account) != null) {
+            event.getHook().editMessageEmbedsById(sessionManager.getControlMessages(account).getId(),
                     panelBuilder.buildMainMenuEmbed(event.getUser(), account)
             ).queue(m ->
                     sessionManager.clearUserSession(account)
-                            .setControlMessages(account.getId(), m)
+                            .setControlMessages(account, m)
                             .setAccountCache(account.getUid(),  account)
             );
         }

@@ -393,11 +393,11 @@ public class PanelBuilder {
     public Container buildApostleComponent(Account account, Apostle apostle) {
         String[] houseLabels = {"1A", "1B", "2A", "2B", "2C", "3A", "3B", "3C", "3D"};
 
-        if (sessionManager.getApostleTrackState(account.getId()) == null) {
-            sessionManager.setApostleTrackState(account.getId(), apostleManager.findTrack(account, apostle));
+        if (sessionManager.getApostleTrackState(account) == null) {
+            sessionManager.setApostleTrackState(account, apostleManager.findTrack(account, apostle));
         }
 
-        ApostleTrack state = sessionManager.getApostleTrackState(account.getId());
+        ApostleTrack state = sessionManager.getApostleTrackState(account);
 
         ActionRow row1 = buildCrayonRow(0, 2, state.getCrayons(), houseLabels);
         ActionRow row2 = buildCrayonRow(2, 5, state.getCrayons(), houseLabels);
@@ -643,7 +643,7 @@ public class PanelBuilder {
      * @return the apostle crayon panel when the search resolves to one apostle, otherwise the paging list panel
      */
     public Container buildApostleListPanel(Account account) {
-        ApostleSearch apostleSearch = sessionManager.getApostleSearch(account.getId());
+        ApostleSearch apostleSearch = sessionManager.getApostleSearch(account);
 
         List<Apostle> searchResult = apostleSearch.getSfResult();
 
@@ -654,9 +654,9 @@ public class PanelBuilder {
         if (searchResult.size() == 1) {
             Apostle apostle = searchResult.getFirst();
 
-            sessionManager.setCurrentApostle(account.getId(), apostle);
-            sessionManager.removeApostleTrackState(account.getId());
-            sessionManager.removeApostleSearch(account.getId());
+            sessionManager.setCurrentApostle(account, apostle);
+            sessionManager.removeApostleTrackState(account);
+            sessionManager.removeApostleSearch(account);
 
             return buildApostleComponent(account, apostle);
         }

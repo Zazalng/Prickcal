@@ -37,25 +37,25 @@ public class SessionManager extends AbstractManager {
      */
     private final Map<String, Account> accountCache = new ConcurrentHashMap<>();
     /**
-     * Control panel messages per user (userId -> embedMessage).
+     * Control panel messages per user (user -> embedMessage).
      */
-    private final Map<Long, Message> controlMessages = new ConcurrentHashMap<>();
+    private final Map<Account, Message> controlMessages = new ConcurrentHashMap<>();
     /**
-     * Respond Message playback when doing action (userId -> String)
+     * Respond Message playback when doing action (user -> String)
      */
-    private final Map<Long, String> systemMessage = new ConcurrentHashMap<>();
+    private final Map<Account, String> systemMessage = new ConcurrentHashMap<>();
     /**
-     * Currently viewed apostle per user (userId -> Apostle).
+     * Currently viewed apostle per user (user -> Apostle).
      */
-    private final Map<Long, Apostle> currentApostle = new ConcurrentHashMap<>();
+    private final Map<Account, Apostle> currentApostle = new ConcurrentHashMap<>();
     /**
      * Cache state of {@link ApostleTrack}
      */
-    private final Map<Long, ApostleTrack> trackedApostleState = new ConcurrentHashMap<>();
+    private final Map<Account, ApostleTrack> trackedApostleState = new ConcurrentHashMap<>();
     /**
      * Cache config of {@link ApostleSearch}
      */
-    private final Map<Long, ApostleSearch> apostleSearch = new ConcurrentHashMap<>();
+    private final Map<Account, ApostleSearch> apostleSearch = new ConcurrentHashMap<>();
 
     /**
      * Binds the session manager to the factory; no further setup is needed.
@@ -141,33 +141,33 @@ public class SessionManager extends AbstractManager {
     /**
      * Cache the control panel message of a user.
      *
-     * @param userId   the owning account id, used as the cache key
+     * @param user   the owning account id, used as the cache key
      * @param messages the control panel message to cache
      * @return this manager, for chaining
      */
-    public SessionManager setControlMessages(Long userId, Message messages) {
-        controlMessages.put(userId, messages);
+    public SessionManager setControlMessages(Account user, Message messages) {
+        controlMessages.put(user, messages);
         return this;
     }
 
     /**
      * Read the cached control panel message of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the cached message, or null when that user has none
      */
-    public Message getControlMessages(Long userId) {
-        return controlMessages.get(userId);
+    public Message getControlMessages(Account user) {
+        return controlMessages.get(user);
     }
 
     /**
      * Drop the cached control panel message of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the removed message, or null when nothing was cached
      */
-    public Message removeControlMessages(Long userId) {
-        return controlMessages.remove(userId);
+    public Message removeControlMessages(Account user) {
+        return controlMessages.remove(user);
     }
 
     // ==================== SYSTEM MESSAGES ====================
@@ -175,12 +175,12 @@ public class SessionManager extends AbstractManager {
     /**
      * Cache the response message a user is about to receive.
      *
-     * @param userId the owning account id, used as the cache key
+     * @param user the owning account id, used as the cache key
      * @param str the response message to cache
      * @return this manager, for chaining
      */
-    public SessionManager setSystemMessage(Long userId, String str) {
-        systemMessage.put(userId, str);
+    public SessionManager setSystemMessage(Account user, String str) {
+        systemMessage.put(user, str);
         return this;
     }
 
@@ -188,21 +188,21 @@ public class SessionManager extends AbstractManager {
      * Read the cached response message of a user.
      * An absent entry is stored as an empty string, so the cache always answers.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the cached response message, empty when none was set
      */
-    public String getSystemMessage(Long userId) {
-        return systemMessage.computeIfAbsent(userId, _ -> "");
+    public String getSystemMessage(Account user) {
+        return systemMessage.computeIfAbsent(user, _ -> "");
     }
 
     /**
      * Drop the cached response message of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the removed message, or null when nothing was cached
      */
-    public String removeSystemMessage(Long userId) {
-        return systemMessage.remove(userId);
+    public String removeSystemMessage(Account user) {
+        return systemMessage.remove(user);
     }
 
     // ==================== CURRENT APOSTLE ====================
@@ -210,33 +210,33 @@ public class SessionManager extends AbstractManager {
     /**
      * Cache the apostle a user is currently viewing.
      *
-     * @param userId the owning account id, used as the cache key
+     * @param user the owning account id, used as the cache key
      * @param apostle the apostle being viewed
      * @return this manager, for chaining
      */
-    public SessionManager setCurrentApostle(Long userId, Apostle apostle) {
-        currentApostle.put(userId, apostle);
+    public SessionManager setCurrentApostle(Account user, Apostle apostle) {
+        currentApostle.put(user, apostle);
         return this;
     }
 
     /**
      * Read the apostle a user is currently viewing.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the viewed apostle, or null when none is cached
      */
-    public Apostle getCurrentApostle(Long userId) {
-        return currentApostle.get(userId);
+    public Apostle getCurrentApostle(Account user) {
+        return currentApostle.get(user);
     }
 
     /**
      * Drop the apostle a user is currently viewing.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the removed apostle, or null when nothing was cached
      */
-    public Apostle removeCurrentApostle(Long userId) {
-        return currentApostle.remove(userId);
+    public Apostle removeCurrentApostle(Account user) {
+        return currentApostle.remove(user);
     }
 
     // ==================== CRAYON TOGGLE STATE ====================
@@ -244,33 +244,33 @@ public class SessionManager extends AbstractManager {
     /**
      * Cache the crayon toggle state of a user.
      *
-     * @param userId the owning account id, used as the cache key
+     * @param user the owning account id, used as the cache key
      * @param state the toggle state to cache
      * @return this manager, for chaining
      */
-    public SessionManager setApostleTrackState(Long userId, ApostleTrack state) {
-        trackedApostleState.put(userId, state);
+    public SessionManager setApostleTrackState(Account user, ApostleTrack state) {
+        trackedApostleState.put(user, state);
         return this;
     }
 
     /**
      * Read the crayon toggle state of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the cached toggle state, or null when none is cached
      */
-    public ApostleTrack getApostleTrackState(Long userId) {
-        return trackedApostleState.get(userId);
+    public ApostleTrack getApostleTrackState(Account user) {
+        return trackedApostleState.get(user);
     }
 
     /**
      * Drop the crayon toggle state of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the removed toggle state, or null when nothing was cached
      */
-    public ApostleTrack removeApostleTrackState(Long userId) {
-        return trackedApostleState.remove(userId);
+    public ApostleTrack removeApostleTrackState(Account user) {
+        return trackedApostleState.remove(user);
     }
 
     // ==================== Switching Search ====================
@@ -278,12 +278,12 @@ public class SessionManager extends AbstractManager {
     /**
      * Cache the in-progress apostle search of a user.
      *
-     * @param userId the owning account id, used as the cache key
+     * @param user the owning account id, used as the cache key
      * @param config the search configuration to cache
      * @return this manager, for chaining
      */
-    public SessionManager setApostleSearch(Long userId, ApostleSearch config) {
-        apostleSearch.put(userId, config);
+    public SessionManager setApostleSearch(Account user, ApostleSearch config) {
+        apostleSearch.put(user, config);
         return this;
     }
 
@@ -291,21 +291,21 @@ public class SessionManager extends AbstractManager {
      * Read the in-progress apostle search of a user.
      * An absent entry is stored as a blank search configuration, so the cache always answers.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the cached search configuration, a new blank one when none was set
      */
-    public ApostleSearch getApostleSearch(Long userId) {
-        return apostleSearch.computeIfAbsent(userId, _ -> new ApostleSearch(""));
+    public ApostleSearch getApostleSearch(Account user) {
+        return apostleSearch.computeIfAbsent(user, _ -> new ApostleSearch(""));
     }
 
     /**
      * Drop the in-progress apostle search of a user.
      *
-     * @param userId the owning account id
+     * @param user the owning account id
      * @return the removed search configuration, or null when nothing was cached
      */
-    public ApostleSearch removeApostleSearch(Long userId) {
-        return apostleSearch.remove(userId);
+    public ApostleSearch removeApostleSearch(Account user) {
+        return apostleSearch.remove(user);
     }
 
     // ==================== BULK CLEANUP ====================
@@ -319,14 +319,14 @@ public class SessionManager extends AbstractManager {
      */
     public SessionManager clearUserSession(Account account) {
         //Discord Session
-        removeAccountCache(account.getUid());
-        removeControlMessages(account.getId());
+        removeControlMessages(account);
         //Prickcal Session
-        removeSystemMessage(account.getId());
-        removeCurrentApostle(account.getId());
-        removeApostleTrackState(account.getId());
-        removeApostleSearch(account.getId());
+        removeSystemMessage(account);
+        removeCurrentApostle(account);
+        removeApostleTrackState(account);
+        removeApostleSearch(account);
 
+        removeAccountCache(account.getUid());
         return this;
     }
 

@@ -64,6 +64,7 @@ public enum UserPlaceholder {
     DEFMAX("max_def"),
     CRSGET("get_cres"),
     CRSMAX("max_cres"),
+
     //CRAYON SPENT
     CRAYONSPENT("crayon_spent"),
     CRAYONMAX("crayon_possible");

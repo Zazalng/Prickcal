@@ -424,7 +424,7 @@ public class Prickcal {
         if(mapping == null){
             event.getInteraction().getHook().sendMessageEmbeds(
                     panelBuilder.buildMainMenuEmbed(event.getUser(), account)
-            ).setEphemeral(true).queue(m -> sessionManager.setControlMessages(account.getId(), m));
+            ).setEphemeral(true).queue(m -> sessionManager.setControlMessages(account, m));
 
             event.deferReply(true).queue(i ->
                     i.sendMessageComponents(panelBuilder.buildMainMenuComponent(account))
@@ -452,7 +452,7 @@ public class Prickcal {
     /**
      * Serves the {@code Prickcal > View Record} user context menu by showing a target's profile summary.
      * <p>
-     * The caller must have an account or they are shown the consent notice. The target is looked up separately,
+     * The caller must have an account, or they are shown the consent notice. The target is looked up separately,
      * so this can render a profile beyond the caller's own; a target with no account gets an ephemeral notice.
      *
      * @param event the user context menu interaction

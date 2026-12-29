@@ -105,24 +105,24 @@ public class PrickcalModalHandler {
 
         config.getSfResult().addAll(apostleManager.deepFilter(config));
 
-        sessionManager.setApostleSearch(account.getId(), config);
+        sessionManager.setApostleSearch(account, config);
 
         event.deferEdit().complete().editOriginalComponents(
                         panelBuilder.buildApostleListPanel(account)
         ).useComponentsV2(true).queue();
 
-        if (sessionManager.getControlMessages(account.getId()) != null) {
+        if (sessionManager.getControlMessages(account) != null) {
             event.getHook().editMessageEmbedsById(
                     sessionManager
-                            .getControlMessages(account.getId())
+                            .getControlMessages(account)
                             .getId(),
                     panelBuilder.buildTrackEmbed(
                             account,
-                            sessionManager.getCurrentApostle(account.getId())
+                            sessionManager.getCurrentApostle(account)
                     )
             ).queue(message ->
                     sessionManager.setControlMessages(
-                            account.getId(),
+                            account,
                             message
                     )
             );
@@ -165,9 +165,9 @@ public class PrickcalModalHandler {
         ).useComponentsV2(true).queue();
 
         event.getHook().editMessageEmbedsById(
-                sessionManager.getControlMessages(account.getId()).getId(),
+                sessionManager.getControlMessages(account).getId(),
                 panelBuilder.buildMainMenuEmbed(event.getUser(), account)
-        ).queue(m -> sessionManager.setControlMessages(account.getId(), m));
+        ).queue(m -> sessionManager.setControlMessages(account, m));
     }
 
     // ==================== Helper ====================
